@@ -1,58 +1,77 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Training Institute Management System — Workshop 4
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel web application built for **6CS056 Advanced Full Stack Development**, implementing session-based authentication, route protection middleware, role-based access control (`user` vs. `admin`), database seeding, and Gate-based ownership authorization.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Features Implemented (Workshop 4)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+* **Authentication System (`AuthController`):**
+  * User registration (`/register`) with server-side validation (`unique:users,email`, `min:8`, `confirmed`) and automatic login upon account creation.
+  * User login (`/login`) with credential verification, generic error messaging to prevent user enumeration, and session ID regeneration (`$request->session()->regenerate()`).
+  * Secure logout (`POST /logout`) with session invalidation and CSRF token regeneration.
+* **Route Protection Middleware:**
+  * `guest` middleware restricts `/login` and `/register` to unauthenticated visitors.
+  * `auth` middleware restricts `/courses`, `/students`, and `/logout` to authenticated users.
+* **Dynamic Navigation (`@auth` / `@guest`):**
+  * Unauthenticated visitors see **Login** and **Register** links.
+  * Authenticated users see **Courses**, **Students**, and a **Log Out** form button.
+* **Role-Based Access Control & Database Seeding:**
+  * Added a `role` column to the `users` table defaulting to `'user'`, excluded from mass assignment (`$fillable`) to prevent privilege escalation during registration.
+  * Created `AdminSeeder` to provision the default administrator account (`admin@example.com`).
+* **Course Ownership & Gate Authorization:**
+  * Linked `courses` to `users` via a `user_id` foreign key (`cascadeOnDelete`).
+  * Regular users only view and manage courses they created.
+  * Defined the `manage-course` Gate in `AppServiceProvider` to enforce ownership checks on `show`, `edit`, `update`, and `destroy` actions, while granting administrators (`role === 'admin'`) full visibility and management access across all courses.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Setup & Installation
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+1. **Switch to the `Workshop4` branch:**
+   ```bash
+   git checkout Workshop4
+   ```
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+2. **Install dependencies & configure environment:**
+   ```bash
+   composer install
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   *(Update `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` in `.env` to match your local MySQL configuration.)*
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+3. **Run migrations and seed the Admin account:**
+   ```bash
+   php artisan migrate
+   php artisan db:seed
+   ```
 
-## Agentic Development
+4. **Start the development server:**
+   ```bash
+   php artisan serve
+   ```
+   Open `http://127.0.0.1:8000` in your browser.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+---
 
-```bash
-composer require laravel/boost --dev
+## Seeded Administrator Credentials
 
-php artisan boost:install
-```
+| Role | Name | Email | Password |
+| :--- | :--- | :--- | :--- |
+| `admin` | Admin | `admin@example.com` | `Admin@123` |
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+*(Any account created through `/register` is automatically assigned the `user` role.)*
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Project Structure Highlights
 
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+* `app/Http/Controllers/AuthController.php` — Registration, login, and logout handlers.
+* `app/Http/Controllers/CourseController.php` — Owner-scoped course listing, creation, and Gate authorization checks.
+* `app/Providers/AppServiceProvider.php` — `manage-course` Gate definition.
+* `app/Models/User.php` & `app/Models/Course.php` — `hasMany` and `belongsTo` Eloquent relationships.
+* `database/migrations/` — Migrations adding `role` to `users` and `user_id` foreign key to `courses`.
+* `database/seeders/AdminSeeder.php` — Seeds the default administrator user.
+* `resources/views/auth/` — `login.blade.php` and `register.blade.php` views.
+* `routes/web.php` — Route definitions grouped under `guest` and `auth` middleware.
