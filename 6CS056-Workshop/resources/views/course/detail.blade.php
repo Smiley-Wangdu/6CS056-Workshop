@@ -50,6 +50,11 @@
                     </div>
                 </div>
 
+                <div class="detail-item">
+                    <div class="detail-label">Created By</div>
+                    <div class="detail-value">{{ $course->user->name ?? 'Unknown' }} ({{ $course->user->email ?? '' }})</div>
+                </div>
+
                 <div class="detail-item full-width">
                     <div class="detail-label">Description</div>
                     <div class="detail-value">{{ $course->description ?? 'No description provided.' }}</div>

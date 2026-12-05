@@ -16,6 +16,9 @@
                     <tr>
                         <th>ID</th>
                         <th>Course Name</th>
+                        @if(auth()->user()->role === 'admin')
+                            <th>Created By</th>
+                        @endif
                         <th>Duration</th>
                         <th>Fee</th>
                         <th>Difficulty</th>
@@ -28,6 +31,12 @@
                         <tr>
                             <td><span class="id-pill">#{{ $course->id }}</span></td>
                             <td><strong>{{ $course->name }}</strong></td>
+                            @if(auth()->user()->role === 'admin')
+                                <td>
+                                    <span class="badge badge-active">{{ $course->user->name ?? 'Unknown' }}</span>
+                                    <div style="font-size: 0.78rem; color: var(--muted);">{{ $course->user->email ?? '' }}</div>
+                                </td>
+                            @endif
                             <td>{{ $course->duration }} {{ Str::plural('week', $course->duration) }}</td>
                             <td>Rs. {{ number_format($course->fee, 2) }}</td>
                             <td>
@@ -52,7 +61,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7">
+                            <td colspan="{{ auth()->user()->role === 'admin' ? 8 : 7 }}">
                                 <div class="empty-state">
                                     <p>No courses available in the catalog yet.</p>
                                     <a href="{{ route('courses.create') }}" class="btn btn-primary">Create Your First Course</a>
