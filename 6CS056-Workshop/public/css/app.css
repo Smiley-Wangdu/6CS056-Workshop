@@ -115,3 +115,11 @@ input:focus, select:focus, textarea:focus { outline: none; background: #fff; bor
     transition: 0.15s;
 }
 .nav-logout:hover { color: var(--danger); background: #fef2f2; border-color: #fecaca; }
+
+.container { max-width: 1160px; }
+
+th { padding: 0.85rem 0.9rem; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); white-space: nowrap; }
+td { padding: 0.9rem; font-size: 0.88rem; border-bottom: 1px solid var(--border); vertical-align: middle; white-space: nowrap; }
+td:nth-child(2) { white-space: normal; min-width: 165px; }
+
+.actions-group { display: flex; align-items: center; gap: 0.4rem; flex-wrap: nowrap; }
