@@ -5,11 +5,15 @@
     <div>
         @guest
             <a href="{{ url('/register') }}">Register</a>
-
             <a href="{{ route('login') }}">Login</a>
         @endguest
 
         @auth
+            <span style="margin-right: 15px; color: white;">
+                Welcome, {{ auth()->user()->name }}
+                ({{ ucfirst(auth()->user()->role) }})
+            </span>
+
             <a href="{{ route('students.index') }}"
                class="{{ request()->routeIs('students.*') ? 'active' : '' }}">
                 Students
