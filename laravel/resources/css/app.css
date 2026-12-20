@@ -1,4 +1,10 @@
-* {
+@import "tailwindcss";
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+@source '../../storage/framework/views/*.php';
+
+/* * {
     box-sizing: border-box;
 }
 
@@ -116,4 +122,4 @@ th, td {
 
 .inline-form {
     display: inline;
-}
+} */
